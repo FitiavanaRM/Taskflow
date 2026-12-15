@@ -32,9 +32,14 @@ export function errorHandler(err, req, res, next) {
   }
 
   if (statusCode === 500) console.error(err);
+  const publicMessage = statusCode === 500 && !err.isOperational
+    ? 'Erreur interne du serveur'
+    : message;
+
   res.status(statusCode).json({
     success: false,
-    message: statusCode === 500 && !err.isOperational ? 'Erreur interne du serveur' : message,
+    message: publicMessage,
     ...(details && { details }),
+    ...(err.details && { details: err.details }),
   });
 }
