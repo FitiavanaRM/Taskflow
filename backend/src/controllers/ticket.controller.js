@@ -1,13 +1,12 @@
-import Project from '../models/Project.js';
 import Ticket from '../models/Ticket.js';
-import { requireProjectMember } from '../services/projectAccess.service.js';
+import { isProjectAdmin, requireProjectMember } from '../services/projectAccess.service.js';
+import { deleteTicketCascade } from '../services/cascade.service.js';
+import {
+  ensureAssigneesBelongToProject,
+  findProjectForTicket,
+  findTicketForProject,
+} from '../services/ticketAccess.service.js';
 import AppError from '../utils/AppError.js';
-
-async function findProjectForTicket(projectId) {
-  const project = await Project.findById(projectId);
-  if (!project) throw new AppError('Projet introuvable', 404);
-  return project;
-}
 
 export async function createTicket(req, res) {
   const project = await findProjectForTicket(req.params.projectId);
@@ -33,4 +32,35 @@ export async function listProjectTickets(req, res) {
     .populate('assignees', 'firstName lastName email');
 
   res.json({ success: true, tickets });
+}
+
+export async function updateTicket(req, res) {
+  const project = await findProjectForTicket(req.params.projectId);
+  requireProjectMember(project, req.user.id);
+
+  const ticket = await findTicketForProject(req.params.ticketId, project.id);
+
+  if (req.body.assignees) {
+    ensureAssigneesBelongToProject(project, req.body.assignees);
+  }
+
+  Object.assign(ticket, req.body);
+  await ticket.save();
+  await ticket.populate('creator', 'firstName lastName email');
+  await ticket.populate('assignees', 'firstName lastName email');
+  res.json({ success: true, ticket });
+}
+
+export async function deleteTicket(req, res) {
+  const project = await findProjectForTicket(req.params.projectId);
+  requireProjectMember(project, req.user.id);
+
+  const ticket = await findTicketForProject(req.params.ticketId, project.id);
+  const isCreator = String(ticket.creator) === String(req.user.id);
+  if (!isCreator && !isProjectAdmin(project, req.user.id)) {
+    throw new AppError('Seul le créateur ou un administrateur peut supprimer ce ticket', 403);
+  }
+
+  await deleteTicketCascade(ticket);
+  res.json({ success: true, message: 'Ticket supprimé' });
 }

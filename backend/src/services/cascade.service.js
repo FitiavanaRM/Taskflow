@@ -14,3 +14,8 @@ export async function deleteProjectCascade(project) {
 
   await project.deleteOne();
 }
+
+export async function deleteTicketCascade(ticket) {
+  await Comment.deleteMany({ ticket: ticket._id });
+  await ticket.deleteOne();
+}
