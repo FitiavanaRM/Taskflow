@@ -6,6 +6,9 @@ import healthRoutes from './routes/health.routes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/auth.routes.js';
 import projectRoutes from './routes/project.routes.js';
+import addProjectMemberRoutes from './routes/team/addMember.routes.js';
+import updateProjectMemberRoleRoutes from './routes/team/updateMemberRole.routes.js';
+import removeProjectMemberRoutes from './routes/team/removeMember.routes.js';
 
 const app = express();
 
@@ -17,6 +20,9 @@ app.use(morgan('dev'));
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/projects', addProjectMemberRoutes);
+app.use('/api/projects', updateProjectMemberRoleRoutes);
+app.use('/api/projects', removeProjectMemberRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
