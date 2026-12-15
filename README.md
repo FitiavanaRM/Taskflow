@@ -31,3 +31,26 @@ Le projet vient de l'URL et le créateur du jeton. Le statut initial est `todo`.
 `GET /api/projects/:projectId/tickets`
 
 La réponse contient les tickets du projet, du plus récent au plus ancien, avec le créateur et les personnes assignées.
+
+### Modifier un ticket
+
+`PATCH /api/projects/:projectId/tickets/:ticketId`
+
+Les champs modifiables sont `title`, `description`, `estimatedDate`, `status` et `assignees`. Pour retirer une date estimée, envoyer `null`. Chaque personne affectée doit être membre du projet.
+
+Les statuts disponibles sont `todo`, `in_progress`, `review` et `done`.
+
+```json
+{
+  "status": "in_progress",
+  "assignees": ["64a1b2c3d4e5f67890123456", "64a1b2c3d4e5f67890123457"]
+}
+```
+
+Envoyer `assignees: []` retire toutes les affectations. Une mise à jour peut aussi mettre `estimatedDate` à `null` pour effacer la date.
+
+### Supprimer un ticket
+
+`DELETE /api/projects/:projectId/tickets/:ticketId`
+
+Le créateur du ticket ou un administrateur du projet peut le supprimer. Les commentaires liés au ticket sont supprimés avec lui.
