@@ -7,6 +7,16 @@ Application inspirée de Trello. Stack : MongoDB, Express, React, Node.js.
 2. Backend : `cd backend && npm install && cp .env.example .env && npm run dev`
 3. Frontend : `cd frontend && npm install && npm run dev`
 
+## Configuration de sécurité
+
+Le backend demande un `JWT_SECRET` d'au moins 32 octets dans `backend/.env`. Générer une clé locale avec :
+
+```bash
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Remplacer la valeur d'exemple par cette clé et garder le fichier `.env` hors de Git.
+
 ## API des tickets
 
 Les routes de tickets demandent un jeton JWT dans l'en-tête `Authorization: Bearer <jeton>`.
