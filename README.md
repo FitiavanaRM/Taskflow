@@ -54,3 +54,12 @@ Envoyer `assignees: []` retire toutes les affectations. Une mise à jour peut au
 `DELETE /api/projects/:projectId/tickets/:ticketId`
 
 Le créateur du ticket ou un administrateur du projet peut le supprimer. Les commentaires liés au ticket sont supprimés avec lui.
+
+## API des commentaires
+
+Toutes les routes de commentaires demandent un jeton JWT et l'utilisateur doit être membre du projet associé au ticket.
+
+- `GET /api/projects/:projectId/tickets/:ticketId/comments` — lister les commentaires, du plus ancien au plus récent.
+- `POST /api/projects/:projectId/tickets/:ticketId/comments` — ajouter un commentaire avec `{ "content": "..." }`.
+- `PATCH /api/projects/:projectId/tickets/:ticketId/comments/:commentId` — modifier le contenu; seul son auteur peut le faire.
+- `DELETE /api/projects/:projectId/tickets/:ticketId/comments/:commentId` — supprimer le commentaire; seul son auteur peut le faire.
