@@ -9,6 +9,7 @@ import projectRoutes from './routes/project.routes.js';
 import addProjectMemberRoutes from './routes/team/addMember.routes.js';
 import updateProjectMemberRoleRoutes from './routes/team/updateMemberRole.routes.js';
 import removeProjectMemberRoutes from './routes/team/removeMember.routes.js';
+import ticketRoutes from './routes/ticket.routes.js';
 
 const app = express();
 
@@ -23,6 +24,7 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/projects', addProjectMemberRoutes);
 app.use('/api/projects', updateProjectMemberRoleRoutes);
 app.use('/api/projects', removeProjectMemberRoutes);
+app.use('/api/projects', ticketRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
