@@ -1,11 +1,12 @@
 import jwt from 'jsonwebtoken';
+import mongoose from 'mongoose';
 import User from '../models/User.js';
 import AppError from '../utils/AppError.js';
 
 export async function requireAuth(req, res, next) {
   const authorization = req.get('authorization');
-  const [scheme, token] = authorization?.split(' ') ?? [];
-  if (scheme !== 'Bearer' || !token) {
+  const match = authorization?.match(/^Bearer\s+(\S+)$/i);
+  if (!match) {
     return next(new AppError('Authentification requise', 401));
   }
 
@@ -14,8 +15,12 @@ export async function requireAuth(req, res, next) {
 
   let payload;
   try {
-    payload = jwt.verify(token, secret);
+    payload = jwt.verify(match[1], secret, { algorithms: ['HS256'] });
   } catch {
+    return next(new AppError('Jeton invalide ou expiré', 401));
+  }
+
+  if (payload === null || typeof payload !== 'object' || !mongoose.isValidObjectId(payload.sub)) {
     return next(new AppError('Jeton invalide ou expiré', 401));
   }
 
