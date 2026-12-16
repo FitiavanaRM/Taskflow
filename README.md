@@ -21,6 +21,8 @@ Remplacer la valeur d'exemple par cette clé et garder le fichier `.env` hors de
 
 Le tableau Kanban affiche les tickets du projet sélectionné dans quatre colonnes : `todo`, `in_progress`, `review` et `done`. Pour déplacer un ticket, faites-le glisser vers une autre colonne ou choisissez son statut dans la carte.
 
+L'interface propose aussi l'inscription, la connexion, la récupération du mot de passe, la gestion des projets et des tickets, ainsi que les commentaires associés aux tickets. Les routes publiques du frontend sont `/login`, `/register`, `/forgot-password` et `/reset-password`.
+
 ## API des tickets
 
 Les routes de tickets demandent un jeton JWT dans l'en-tête `Authorization: Bearer <jeton>`.
