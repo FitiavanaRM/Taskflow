@@ -17,6 +17,10 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Remplacer la valeur d'exemple par cette clé et garder le fichier `.env` hors de Git.
 
+## Tableau de bord
+
+Le tableau Kanban affiche les tickets du projet sélectionné dans quatre colonnes : `todo`, `in_progress`, `review` et `done`. Pour déplacer un ticket, faites-le glisser vers une autre colonne ou choisissez son statut dans la carte.
+
 ## API des tickets
 
 Les routes de tickets demandent un jeton JWT dans l'en-tête `Authorization: Bearer <jeton>`.
