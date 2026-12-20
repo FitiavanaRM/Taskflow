@@ -79,3 +79,14 @@ Toutes les routes de commentaires demandent un jeton JWT et l'utilisateur doit �
 - `POST /api/projects/:projectId/tickets/:ticketId/comments` — ajouter un commentaire avec `{ "content": "..." }`.
 - `PATCH /api/projects/:projectId/tickets/:ticketId/comments/:commentId` — modifier le contenu; seul son auteur peut le faire.
 - `DELETE /api/projects/:projectId/tickets/:ticketId/comments/:commentId` — supprimer le commentaire; seul son auteur peut le faire.
+
+## Tests fonctionnels
+
+Les tests d'intégration utilisent MongoDB et les valeurs de `backend/.env`. Ils créent des comptes et un projet de test temporaires, puis suppriment ces données à la fin.
+
+```bash
+cd backend
+npm test
+```
+
+La suite couvre l'authentification, la validation des entrées, les permissions des projets, ainsi que les opérations CRUD sur les projets, les tickets et les commentaires.
