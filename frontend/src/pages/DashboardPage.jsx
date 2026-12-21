@@ -112,6 +112,7 @@ export default function DashboardPage() {
   const [tickets, setTickets] = useState([]);
   const [loadingProjects, setLoadingProjects] = useState(true);
   const [loadedTicketProjectId, setLoadedTicketProjectId] = useState('');
+  const [apiStatus, setApiStatus] = useState('checking');
   const [error, setError] = useState('');
   const [savingTicketId, setSavingTicketId] = useState('');
   const [projectDialog, setProjectDialog] = useState(null);
@@ -128,6 +129,27 @@ export default function DashboardPage() {
     STATUSES.map((status) => [status.id, tickets.filter((ticket) => ticket.status === status.id)]),
   ), [tickets]);
   const doneCount = groupedTickets.done?.length || 0;
+
+  useEffect(() => {
+    let isActive = true;
+
+    async function checkApiStatus() {
+      try {
+        await api.get('/health');
+        if (isActive) setApiStatus('online');
+      } catch {
+        if (isActive) setApiStatus('offline');
+      }
+    }
+
+    checkApiStatus();
+    const intervalId = window.setInterval(checkApiStatus, 30000);
+
+    return () => {
+      isActive = false;
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
   useEffect(() => {
     let isActive = true;
@@ -321,7 +343,10 @@ export default function DashboardPage() {
         <header className="topbar">
           <div className="breadcrumbs"><span>Workspace</span><span>/</span><strong>Tableau de bord</strong></div>
           <div className="topbar__actions">
-            <span className="connection-indicator"><span /> Connecté</span>
+            <span className={`connection-indicator connection-indicator--${apiStatus}`} role="status">
+              <span />
+              {apiStatus === 'online' ? 'Connecté' : apiStatus === 'offline' ? 'Hors ligne' : 'Vérification…'}
+            </span>
             <span className="user-avatar" aria-label={getFullName(user)}>{initials}</span>
           </div>
         </header>

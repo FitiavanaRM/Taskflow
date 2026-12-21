@@ -227,6 +227,11 @@ a:focus-visible {
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  background: #a0a7b3;
+  box-shadow: 0 0 0 3px #f0f1f4;
+}
+
+.connection-indicator--online > span {
   background: #36b780;
   box-shadow: 0 0 0 3px #e6f7ef;
 }
