@@ -9,6 +9,8 @@ export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [isLeaving, setIsLeaving] = useState(false);
 
   if (isAuthenticated) return <Navigate to="/" replace />;
 
@@ -18,7 +20,8 @@ export default function LoginPage() {
     setIsSubmitting(true);
     try {
       await login(form);
-      navigate('/', { replace: true });
+      setIsLeaving(true);
+      window.setTimeout(() => navigate('/', { replace: true }), 150);
     } catch (requestError) {
       setError(requestError.response?.data?.message || 'Connexion impossible. Vérifiez vos informations.');
     } finally {
@@ -28,7 +31,7 @@ export default function LoginPage() {
 
   return (
     <main className="auth-page">
-      <section className="auth-card" aria-labelledby="login-title">
+      <section className={`auth-card auth-card--login${isLeaving ? ' auth-card--leaving' : ''}`} aria-labelledby="login-title">
         <BrandMark />
         <p className="auth-eyebrow">BON RETOUR</p>
         <h1 id="login-title">Connectez-vous à TaskFlow</h1>
@@ -44,10 +47,17 @@ export default function LoginPage() {
             <label htmlFor="login-password">Mot de passe</label>
             <Link to="/forgot-password">Mot de passe oublié ?</Link>
           </div>
-          <input id="login-password" autoComplete="current-password" type="password" required value={form.password}
-            onChange={(event) => setForm({ ...form, password: event.target.value })} />
+          <div className="password-field">
+            <input id="login-password" autoComplete="current-password" type={showPassword ? 'text' : 'password'} required value={form.password}
+              onChange={(event) => setForm({ ...form, password: event.target.value })} />
+            <button className="password-toggle" type="button" onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} aria-pressed={showPassword}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.7" />{showPassword && <path d="m4 4 16 16" />}</svg>
+            </button>
+          </div>
           <button className="primary-button auth-submit" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Connexion…' : 'Se connecter'}
+            {isSubmitting && <span className="button-spinner" aria-hidden="true" />}
+            {isSubmitting ? 'Connexion en cours…' : 'Se connecter'}
           </button>
         </form>
 
