@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api/client.js';
 import { useAuth } from '../auth/useAuth.js';
+import { useTheme } from '../auth/useTheme.js';
+import DashboardCharts from './DashboardCharts.jsx';
 import '../App.css';
 
 const STATUSES = [
@@ -106,6 +108,7 @@ function KanbanColumn({ status, tickets, onStatusChange, onDragStart, onDrop, on
 
 export default function DashboardPage() {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState(() => localStorage.getItem('taskflow_project_id') || '');
@@ -347,7 +350,10 @@ export default function DashboardPage() {
               <span />
               {apiStatus === 'online' ? 'Connecté' : apiStatus === 'offline' ? 'Hors ligne' : 'Vérification…'}
             </span>
-            <span className="user-avatar" aria-label={getFullName(user)}>{initials}</span>
+              <button className="theme-toggle" type="button" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'}>
+                <span aria-hidden="true">{theme === 'dark' ? '☀' : '◐'}</span>{theme === 'dark' ? 'Clair' : 'Sombre'}
+              </button>
+              <span className="user-avatar" aria-label={getFullName(user)}>{initials}</span>
           </div>
         </header>
 
@@ -356,7 +362,7 @@ export default function DashboardPage() {
             <div>
               <p className="eyebrow">VOTRE ESPACE DE TRAVAIL</p>
               <h1>Tableau de bord</h1>
-              <p className="page-subtitle">Suivez l’avancement de votre projet en un coup d’œil.</p>
+              <p className="page-subtitle">Bonjour {user?.firstName || ''}, suivez l’avancement de votre projet en un coup d’œil.</p>
             </div>
             <div className="project-heading">
               <span className="project-heading__icon" aria-hidden="true">▧</span>
@@ -381,6 +387,8 @@ export default function DashboardPage() {
             <SummaryCard icon="↗" tone="blue" label="En cours" value={groupedTickets.in_progress?.length || 0} note="En progression" />
             <SummaryCard icon="✓" tone="green" label="Terminés" value={doneCount} note="Livrés" />
           </section>
+
+          <DashboardCharts groupedTickets={groupedTickets} />
 
           <section className="board-section" aria-label="Tableau Kanban">
             <div className="board-heading">
