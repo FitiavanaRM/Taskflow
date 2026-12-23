@@ -4,6 +4,8 @@ import {
   deleteTicket,
   listProjectTickets,
   updateTicket,
+  searchTickets,
+  listMyTickets,
 } from '../controllers/ticket.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
@@ -12,6 +14,8 @@ import { createTicketSchema, updateTicketSchema } from '../validators/ticket.val
 const router = Router();
 
 router.use(requireAuth);
+router.get('/tickets/search', searchTickets);
+router.get('/tickets/mine', listMyTickets);
 router.route('/:projectId/tickets')
   .post(validateBody(createTicketSchema), createTicket)
   .get(listProjectTickets);

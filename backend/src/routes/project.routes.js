@@ -5,6 +5,7 @@ import {
   getProject,
   listProjects,
   updateProject,
+  getDashboard,
 } from '../controllers/project.controller.js';
 import { requireAuth } from '../middleware/auth.js';
 import { validateBody } from '../middleware/validate.js';
@@ -13,6 +14,7 @@ import { createProjectSchema, updateProjectSchema } from '../validators/project.
 const router = Router();
 
 router.use(requireAuth);
+router.get('/dashboard', getDashboard);
 router.route('/')
   .post(validateBody(createProjectSchema), createProject)
   .get(listProjects);

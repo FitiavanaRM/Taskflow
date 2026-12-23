@@ -58,6 +58,14 @@ export function AuthProvider({ children }) {
     saveSession(data);
   }, [saveSession]);
 
+  const updateProfile = useCallback(async (details) => {
+    const { data } = await api.patch('/auth/me', details);
+    const nextUser = data.user;
+    localStorage.setItem('taskflow_user', JSON.stringify(nextUser));
+    setUser(nextUser);
+    return nextUser;
+  }, []);
+
   const logout = useCallback(async () => {
     try {
       if (token) await api.post('/auth/logout');
@@ -79,8 +87,9 @@ export function AuthProvider({ children }) {
     isAuthenticated: Boolean(token),
     login,
     register,
+    updateProfile,
     logout,
-  }), [token, user, isInitializing, login, register, logout]);
+  }), [token, user, isInitializing, login, register, updateProfile, logout]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -13,6 +13,14 @@ const STATUSES = [
   { id: 'done', label: 'Terminé', color: 'green' },
 ];
 
+function normalizeStatus(status) {
+  if (status === 'À faire') return 'todo';
+  if (status === 'En cours') return 'in_progress';
+  if (status === 'En validation') return 'review';
+  if (status === 'Terminé') return 'done';
+  return status;
+}
+
 function getFullName(user) {
   if (!user) return 'Utilisateur';
   return `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email;
@@ -35,7 +43,8 @@ function messageFromError(error, fallback) {
 
 function TicketCard({ ticket, onStatusChange, onDragStart, onOpen }) {
   const dueDate = formatDate(ticket.estimatedDate);
-  const statusName = STATUSES.find((status) => status.id === ticket.status)?.label || ticket.status;
+  const statusId = normalizeStatus(ticket.status);
+  const statusName = STATUSES.find((status) => status.id === statusId)?.label || ticket.status;
 
   return (
     <article className="ticket-card" draggable onDragStart={(event) => onDragStart(event, ticket._id)}>
@@ -65,7 +74,7 @@ function TicketCard({ ticket, onStatusChange, onDragStart, onOpen }) {
       <select
         id={`status-${ticket._id}`}
         className="ticket-card__status-select"
-        value={ticket.status}
+        value={statusId}
         onChange={(event) => onStatusChange(ticket, event.target.value)}
         aria-label={`Statut de ${ticket.title}: ${statusName}`}
       >
@@ -129,7 +138,7 @@ export default function DashboardPage() {
     getId(member.user) === getId(user?.id) && member.role === 'admin'
   ));
   const groupedTickets = useMemo(() => Object.fromEntries(
-    STATUSES.map((status) => [status.id, tickets.filter((ticket) => ticket.status === status.id)]),
+    STATUSES.map((status) => [status.id, tickets.filter((ticket) => normalizeStatus(ticket.status) === status.id)]),
   ), [tickets]);
   const doneCount = groupedTickets.done?.length || 0;
 
@@ -424,7 +433,7 @@ export default function DashboardPage() {
       {projectDialog && <ProjectDialog project={projectDialog.project} onClose={() => setProjectDialog(null)} onSave={saveProject} />}
       {ticketDialogOpen && <TicketDialog onClose={() => setTicketDialogOpen(false)} onSave={createTicket} />}
       {activeTicket && <TicketDetailsDialog ticket={activeTicket} project={selectedProject} projectId={selectedProjectId} user={user}
-        canDelete={isProjectAdmin || getId(activeTicket.creator) === getId(user?.id)}
+        canDelete={getId(activeTicket.creator) === getId(user?.id)}
         onClose={() => setActiveTicket(null)} onDelete={removeTicket} onUpdate={updateTicket} />}
     </div>
   );
@@ -601,7 +610,7 @@ function TicketDetailsDialog({ ticket, project, projectId, user, canDelete, onCl
   return (
     <Modal title="Détails du ticket" onClose={onClose} className="ticket-details-modal">
       <div className="ticket-detail-heading">
-        <span className="ticket-detail-status">{STATUSES.find((status) => status.id === ticket.status)?.label || ticket.status}</span>
+        <span className="ticket-detail-status">{STATUSES.find((status) => status.id === normalizeStatus(ticket.status))?.label || ticket.status}</span>
         <h3>{ticket.title}</h3>
         <p>{ticket.description || 'Aucune description.'}</p>
         <small>Créé par {getFullName(ticket.creator)}</small>

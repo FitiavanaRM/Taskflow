@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import { createHash, randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import ResetToken from '../models/ResetToken.js';
 import AppError from '../utils/AppError.js';
 
 const PASSWORD_COST = 12;
@@ -49,6 +50,20 @@ export async function getProfile(req, res) {
   res.json({ success: true, user: userProfile(req.user) });
 }
 
+export async function updateProfile(req, res) {
+  if (req.body.email) {
+    const existing = await User.findOne({
+      email: req.body.email,
+      _id: { $ne: req.user._id },
+    });
+    if (existing) throw new AppError('Cette adresse e-mail est déjà utilisée', 409);
+  }
+
+  Object.assign(req.user, req.body);
+  await req.user.save();
+  res.json({ success: true, user: userProfile(req.user) });
+}
+
 export async function requestPasswordReset(req, res) {
   const genericResponse = {
     success: true,
@@ -58,9 +73,13 @@ export async function requestPasswordReset(req, res) {
   if (!user) return res.json(genericResponse);
 
   const token = randomBytes(32).toString('hex');
-  user.resetPasswordToken = createHash('sha256').update(token).digest('hex');
-  user.resetPasswordExpires = new Date(Date.now() + RESET_TOKEN_LIFETIME_MS);
-  await user.save();
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  await ResetToken.deleteMany({ user: user._id });
+  await ResetToken.create({
+    tokenHash,
+    user: user._id,
+    expiresAt: new Date(Date.now() + RESET_TOKEN_LIFETIME_MS),
+  });
 
   // En développement, le lien est affiché pour permettre les essais sans service d'e-mail.
   if (process.env.NODE_ENV !== 'production') {
@@ -71,16 +90,17 @@ export async function requestPasswordReset(req, res) {
 
 export async function resetPassword(req, res) {
   const hashedToken = createHash('sha256').update(req.body.token).digest('hex');
-  const user = await User.findOne({
-    resetPasswordToken: hashedToken,
-    resetPasswordExpires: { $gt: new Date() },
-  }).select('+resetPasswordToken +resetPasswordExpires +password');
+  const resetToken = await ResetToken.findOne({
+    tokenHash: hashedToken,
+    expiresAt: { $gt: new Date() },
+  });
 
-  if (!user) throw new AppError('Lien de réinitialisation invalide ou expiré', 400);
+  if (!resetToken) throw new AppError('Lien de réinitialisation invalide ou expiré', 400);
+  const user = await User.findById(resetToken.user).select('+password');
+  if (!user) throw new AppError('Compte introuvable', 400);
 
   user.password = await bcrypt.hash(req.body.password, PASSWORD_COST);
-  user.resetPasswordToken = undefined;
-  user.resetPasswordExpires = undefined;
   await user.save();
+  await ResetToken.deleteMany({ user: user._id });
   res.json({ success: true, message: 'Mot de passe modifié. Vous pouvez vous connecter.' });
 }

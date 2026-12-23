@@ -1154,3 +1154,40 @@ a:focus-visible {
 :root[data-theme="dark"] .auth-form input, :root[data-theme="dark"] .dialog-form input, :root[data-theme="dark"] .ticket-edit-form input,
 :root[data-theme="dark"] .ticket-edit-form textarea, :root[data-theme="dark"] .ticket-edit-form select,
 :root[data-theme="dark"] .comment-form textarea, :root[data-theme="dark"] .comment-item textarea { border-color: #3a3e4b; background: #171a22; color: #e0e3ec; }
+
+.workspace-label, .sidebar-section-title, .eyebrow, .auth-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.45px;
+}
+
+.sidebar-nav__item, .project-select, .sidebar-footer, .breadcrumbs, .connection-indicator,
+.theme-toggle, .page-subtitle, .project-heading__select, .notice, .summary-card span,
+.analytics-total, .analytics-card__heading h3, .analytics-card__heading > span,
+.chart-legend li, .chart-empty, .bar-row__label, .board-heading p, .board-total,
+.kanban-column__title h2, .ticket-card__description, .ticket-card__date,
+.ticket-card__status-select, .empty-column, .empty-board p, .saving-message,
+.sidebar-footer small, .sidebar-logout, .auth-subtitle, .auth-switch, .auth-hint, .auth-label-row a,
+.auth-switch a, .modal-header h2, .ticket-detail-heading p, .ticket-detail-heading small,
+.text-button, .ticket-detail-status, .comments-section h4, .comments-empty,
+.comment-item__heading strong, .comment-item__heading time, .comment-item__body > p,
+.comment-actions button {
+  font-size: 13px;
+}
+
+.summary-card small, .donut-center span, .chart-legend strong, .bar-row strong,
+.kanban-column__count, .ticket-card__project, .sidebar-footer__avatar, .avatar, .comment-avatar,
+.auth-form label,
+.dialog-form label, .ticket-edit-form label, .comment-form label, .auth-form input,
+.dialog-form input, .ticket-edit-form input, .ticket-edit-form textarea,
+.ticket-edit-form select, .dialog-form textarea, .comment-form textarea,
+.comment-item textarea {
+  font-size: 12px;
+}
+
+.ticket-card h3 {
+  font-size: 14px;
+}
+
+.primary-button, .secondary-button, .danger-button {
+  font-size: 14px;
+}

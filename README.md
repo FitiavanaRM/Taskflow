@@ -2,10 +2,22 @@
 
 Application inspirée de Trello. Stack : MongoDB, Express, React, Node.js.
 
-## Installation
-1. Cloner le dépôt
-2. Backend : `cd backend && npm install && cp .env.example .env && npm run dev`
-3. Frontend : `cd frontend && npm install && npm run dev`
+## Installation en 5 etapes
+1. Installer MongoDB et démarrer le serveur local.
+2. Copier `backend/.env.example` vers `backend/.env`, puis définir un `JWT_SECRET` d'au moins 32 octets.
+3. Dans `backend`, exécuter `npm install` puis `npm run dev`.
+4. Dans `frontend`, exécuter `npm install` puis `npm run dev`.
+5. Pour préparer l'exercice MongoDB, exécuter les scripts dans l'ordre indiqué ci-dessous.
+
+Les données originales du professeur n'étaient pas disponibles. `examen_taches.js` contient un jeu de remplacement fictif, clairement identifié dans ce dépôt.
+
+## Comptes de test
+Mot de passe commun : `TestPassword123!`
+
+- Propriétaire : `alice.owner@uaz.mg`
+- Administrateur : `bruno.admin@uaz.mg`
+- Membre : `clara.member@uaz.mg`
+- Hors projet : `farah.external@uaz.mg`
 
 ## Configuration de sécurité
 

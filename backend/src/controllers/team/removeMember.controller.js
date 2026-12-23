@@ -1,4 +1,5 @@
 import { isProjectOwner, requireProjectAdmin } from '../../services/projectAccess.service.js';
+import Ticket from '../../models/Ticket.js';
 import { findTeamProject, validateMemberId } from '../../services/teamProject.service.js';
 import AppError from '../../utils/AppError.js';
 
@@ -19,5 +20,9 @@ export async function removeProjectMember(req, res) {
 
   project.members.splice(memberIndex, 1);
   await project.save();
+  await Ticket.updateMany(
+    { project: project._id },
+    { $pull: { assignees: req.params.userId } },
+  );
   res.json({ success: true, message: 'Membre retiré du projet' });
 }

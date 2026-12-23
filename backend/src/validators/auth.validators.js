@@ -21,3 +21,12 @@ export const registerSchema = z.object({
 export const loginSchema = z.object({ email, password: loginPassword });
 export const forgotPasswordSchema = z.object({ email });
 export const resetPasswordSchema = z.object({ token: z.string().min(1), password });
+
+export const profileSchema = z.object({
+  firstName: z.string().trim().min(1).max(80).optional(),
+  lastName: z.string().trim().min(1).max(80).optional(),
+  phone: z.string().trim().max(30).optional(),
+  email: email.optional(),
+}).refine((profile) => Object.keys(profile).length > 0, {
+  message: 'Fournissez au moins un champ à modifier',
+});
